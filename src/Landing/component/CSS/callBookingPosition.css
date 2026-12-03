@@ -1,0 +1,438 @@
+
+.call-booking-fab { bottom: 94px; }
+
+/* ---------- Brand tokens (new, used by the animation layer) ---------- */
+:root {
+  --ck-lime: #d3ff55;
+  --ck-lime-2: #b8ff62;
+  --ck-green: #8ae63d;
+  --ck-cyan: #43e0cf;
+  --ck-ink: #07151a;
+  --ck-coral: #ff6f48;
+  --ck-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ck-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* =====================================================================
+   1. FLOATING BUTTON (FAB)
+   ===================================================================== */
+
+.call-booking-fab {
+  position: fixed;               /* remove if your base CSS already sets it */
+  background: linear-gradient(135deg, #ffffff 0%, #f3f5f6 52%, #e2e7ea 100%);
+  background-size: 220% 220%;    /* lets the gradient drift */
+  color: #172a36;
+  box-shadow: 0 14px 34px rgba(33, 55, 70, 0.18), 0 8px 24px rgba(67, 224, 207, 0.12);
+  min-height: 62px;
+  padding: 7px 15px 7px 8px;
+  gap: 10px;
+  border: 1px solid rgba(137, 157, 168, 0.46);
+  border-radius: 999px;
+  overflow: visible;
+  isolation: isolate;
+  cursor: pointer;
+  transform-origin: 100% 100%;
+  transition: transform 0.35s var(--ck-ease-spring), box-shadow 0.35s ease, filter 0.35s ease;
+
+  /* One orchestrated entrance, then a slow breathing glow + gradient drift */
+  animation:
+    fab-enter 0.9s var(--ck-ease-spring) 0.6s both,
+    fab-gradient 7s ease-in-out 1.5s infinite,
+    fab-breathe 3.6s ease-in-out 1.5s infinite;
+}
+
+/* Light sweep that glides across the button every few seconds */
+.call-booking-fab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  animation: fab-sheen 5s ease-in-out 2.4s infinite;
+}
+
+.call-booking-fab:hover {
+  transform: translateY(-4px) scale(1.04);
+  filter: saturate(1.12);
+  box-shadow: 0 20px 44px rgba(33, 55, 70, 0.25), 0 10px 28px rgba(67, 224, 207, 0.2);
+}
+
+.call-booking-fab:active { transform: translateY(-1px) scale(0.97); transition-duration: 0.12s; }
+
+.call-booking-fab:focus-visible {
+  outline: 3px solid #07151a;
+  outline-offset: 3px;
+}
+
+/* ---------- Icon ---------- */
+.call-booking-fab-icon {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d5ff72, #48d7ca);
+  color: #0b2930;
+  box-shadow: 0 0 0 4px rgba(35, 65, 72, 0.08);
+  transition: transform 0.45s var(--ck-ease-spring), box-shadow 0.35s ease;
+}
+
+/* The glyph itself does a quick "ring" shake, then rests */
+.call-booking-fab-icon svg,
+.call-booking-fab-icon i,
+.call-booking-fab-icon img {
+  transform-origin: 50% 60%;
+  animation: icon-ring 4.2s ease-in-out 2.6s infinite;
+}
+
+.call-booking-fab:hover .call-booking-fab-icon {
+  transform: rotate(-12deg) scale(1.08);
+  box-shadow: 0 0 0 6px rgba(7, 21, 26, 0.14), 0 0 22px rgba(184, 255, 98, 0.55);
+}
+
+/* ---------- Text ---------- */
+.call-booking-fab-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.call-booking-fab-copy small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #49606b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: text-rise 0.7s var(--ck-ease-out) 1.2s both;
+}
+
+.call-booking-fab-copy strong {
+  margin-top: 3px;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  /* A high-contrast, continuous light sweep through the CTA message. */
+  background: linear-gradient(105deg, #172a36 0%, #172a36 36%, #719f3e 46%, #ffffff 50%, #34bdb3 54%, #172a36 64%, #172a36 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #172a36; /* fallback */
+  animation:
+    text-rise 0.7s var(--ck-ease-out) 1.35s both,
+    text-shine 2.8s linear 1.2s infinite;
+}
+
+/* ---------- Arrow ---------- */
+.call-booking-fab-arrow {
+  margin-left: 1px;
+  color: #197c78;
+  animation: arrow-nudge 1.8s ease-in-out 2s infinite;
+}
+.call-booking-fab:hover .call-booking-fab-arrow {
+  animation: none;
+  transform: translateX(5px);
+  transition: transform 0.3s var(--ck-ease-spring);
+}
+
+/* =====================================================================
+   2. BOOKING PANEL
+   ===================================================================== */
+
+.call-booking-panel {
+  background: #f8fbf8;
+  transform-origin: 100% 100%;       /* grows out of the FAB corner */
+  will-change: transform, opacity;
+}
+
+/* Opening – works with any of these state hooks, use whichever your JS sets */
+.call-booking-panel.open,
+.call-booking-panel.is-open,
+.call-booking-panel.active,
+.call-booking-panel[aria-hidden="false"],
+.call-booking-panel[open] {
+  animation: panel-in 0.6s var(--ck-ease-spring) both;
+}
+
+/* ---------- Header ---------- */
+.call-booking-header {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 5%, rgba(184, 255, 98, 0.18), transparent 34%),
+    radial-gradient(circle at 92% 82%, rgba(67, 224, 207, 0.18), transparent 34%),
+    linear-gradient(135deg, #050c10 0%, #07151a 55%, #0b2725 100%);
+  border-bottom: 1px solid rgba(184, 255, 98, 0.16);
+}
+
+/* Slow aurora glow drifting behind the header content */
+.call-booking-header::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(40% 40% at 25% 30%, rgba(184, 255, 98, 0.22), transparent 70%),
+    radial-gradient(35% 35% at 75% 70%, rgba(67, 224, 207, 0.22), transparent 70%);
+  filter: blur(18px);
+  animation: aurora 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.call-booking-header > * { position: relative; z-index: 1; }
+
+.call-booking-logo {
+  display: block;
+  width: 156px;
+  height: auto;
+  max-height: 42px;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 19px;
+}
+
+.call-booking-eyebrow { color: #b8ff62; }
+.call-booking-header p { color: rgba(229, 247, 237, 0.78); }
+
+.call-booking-header button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.25s ease;
+}
+.call-booking-header button:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Header content: staggered reveal once the panel opens */
+.call-booking-panel.open .call-booking-logo,
+.call-booking-panel.is-open .call-booking-logo,
+.call-booking-panel.active .call-booking-logo,
+.call-booking-panel[aria-hidden="false"] .call-booking-logo { animation: text-rise 0.6s var(--ck-ease-out) 0.15s both; }
+
+.call-booking-panel.open .call-booking-eyebrow,
+.call-booking-panel.is-open .call-booking-eyebrow,
+.call-booking-panel.active .call-booking-eyebrow,
+.call-booking-panel[aria-hidden="false"] .call-booking-eyebrow { animation: text-rise 0.6s var(--ck-ease-out) 0.25s both; }
+
+.call-booking-panel.open .call-booking-header h2,
+.call-booking-panel.is-open .call-booking-header h2,
+.call-booking-panel.active .call-booking-header h2,
+.call-booking-panel[aria-hidden="false"] .call-booking-header h2 { animation: text-rise 0.6s var(--ck-ease-out) 0.33s both; }
+
+.call-booking-panel.open .call-booking-header p,
+.call-booking-panel.is-open .call-booking-header p,
+.call-booking-panel.active .call-booking-header p,
+.call-booking-panel[aria-hidden="false"] .call-booking-header p { animation: text-rise 0.6s var(--ck-ease-out) 0.42s both; }
+
+/* ---------- Form ---------- */
+.call-booking-form { background: #f8fbf8; }
+
+.call-booking-form > * { animation: text-rise 0.55s var(--ck-ease-out) both; }
+.call-booking-form > *:nth-child(1) { animation-delay: 0.30s; }
+.call-booking-form > *:nth-child(2) { animation-delay: 0.38s; }
+.call-booking-form > *:nth-child(3) { animation-delay: 0.46s; }
+.call-booking-form > *:nth-child(4) { animation-delay: 0.54s; }
+.call-booking-form > *:nth-child(5) { animation-delay: 0.62s; }
+
+.call-booking-form select,
+.call-booking-details input {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s var(--ck-ease-out);
+}
+.call-booking-form select:focus,
+.call-booking-details input:focus {
+  border-color: #43c9a5;
+  box-shadow: 0 0 0 3px rgba(67, 224, 207, 0.15);
+  transform: translateY(-1px);
+}
+
+/* ---------- Steps ---------- */
+.call-booking-steps span {
+  transition: background 0.4s ease, color 0.4s ease, transform 0.4s var(--ck-ease-spring);
+}
+.call-booking-steps span.active,
+.call-booking-steps span.done {
+  background: linear-gradient(135deg, #b8ff62, #43e0cf);
+  color: #07151a;
+}
+.call-booking-steps span.active { animation: step-pop 0.5s var(--ck-ease-spring) both; }
+
+/* ---------- Time slots ---------- */
+.slot-day button {
+  transition: transform 0.25s var(--ck-ease-spring), background 0.3s ease, color 0.3s ease,
+              border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.slot-day button:hover,
+.slot-day button.selected {
+  background: linear-gradient(135deg, #09251f, #123c35);
+  color: #d8ff9b;
+  border-color: #36cdb4;
+}
+.slot-day button:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(7, 34, 29, 0.18); }
+.slot-day button.selected { animation: slot-select 0.45s var(--ck-ease-spring) both; }
+
+/* ---------- Submit + success ---------- */
+.call-booking-submit,
+.call-booking-success button {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0a2922, #10483d);
+  color: #d9ff9d;
+  box-shadow: 0 8px 18px rgba(7, 34, 29, 0.2);
+  transition: transform 0.3s var(--ck-ease-spring), box-shadow 0.3s ease;
+}
+.call-booking-submit::after,
+.call-booking-success button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(216, 255, 155, 0.28) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.7s var(--ck-ease-out);
+}
+.call-booking-submit:hover,
+.call-booking-success button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px rgba(7, 34, 29, 0.28);
+}
+.call-booking-submit:hover::after,
+.call-booking-success button:hover::after { transform: translateX(120%); }
+.call-booking-submit:active { transform: scale(0.98); }
+
+.call-booking-success { animation: success-in 0.7s var(--ck-ease-spring) both; }
+.call-booking-success a { color: #11775f; }
+
+/* =====================================================================
+   3. KEYFRAMES
+   ===================================================================== */
+
+@keyframes fab-enter {
+  0%   { opacity: 0; transform: translateY(40px) scale(0.6); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fab-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+@keyframes fab-breathe {
+  0%, 100% { box-shadow: 0 14px 34px rgba(67, 224, 207, 0.25), 0 8px 24px rgba(138, 230, 61, 0.22); }
+  50%      { box-shadow: 0 18px 44px rgba(67, 224, 207, 0.42), 0 10px 30px rgba(138, 230, 61, 0.38); }
+}
+
+@keyframes fab-halo {
+  0%   { opacity: 0.8; transform: scale(1); }
+  70%  { opacity: 0;   transform: scale(1.28, 1.55); }
+  100% { opacity: 0;   transform: scale(1.28, 1.55); }
+}
+
+@keyframes fab-sheen {
+  0%, 55% { background-position: 160% 0; }
+  100%    { background-position: -60% 0; }
+}
+
+@keyframes icon-ripple {
+  0%   { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1.9); }
+}
+
+@keyframes icon-ring {
+  0%, 62%, 100% { transform: rotate(0); }
+  66% { transform: rotate(-16deg); }
+  70% { transform: rotate(14deg); }
+  74% { transform: rotate(-12deg); }
+  78% { transform: rotate(10deg); }
+  82% { transform: rotate(-6deg); }
+  86% { transform: rotate(0); }
+}
+
+@keyframes text-rise {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes text-shine {
+  0%   { background-position: 130% 0; }
+  100% { background-position: -45% 0; }
+}
+
+@keyframes arrow-nudge {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(4px); }
+}
+
+@keyframes dot-pop {
+  0%   { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+@keyframes booking-pulse {
+  70%  { box-shadow: 0 0 0 7px rgba(255, 111, 72, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 111, 72, 0); }
+}
+
+@keyframes panel-in {
+  0%   { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+@keyframes aurora {
+  0%   { transform: translate(-6%, -4%) rotate(0deg) scale(1); }
+  100% { transform: translate(6%, 5%) rotate(12deg) scale(1.15); }
+}
+
+@keyframes step-pop {
+  0%   { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+@keyframes slot-select {
+  0%   { transform: scale(0.92); }
+  60%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes success-in {
+  0%   { opacity: 0; transform: scale(0.9) translateY(14px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* =====================================================================
+   4. RESPONSIVE
+   ===================================================================== */
+
+@media (max-width: 560px) {
+  .call-booking-fab { bottom: 82px; }
+  .call-booking-fab-arrow { display: none; }
+  .call-booking-fab::before { display: none; } /* keep mobile lighter */
+}
+
+/* =====================================================================
+   5. ACCESSIBILITY – respect "reduce motion"
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .call-booking-fab,
+  .call-booking-fab *,
+  .call-booking-fab::before,
+  .call-booking-fab::after,
+  .call-booking-panel,
+  .call-booking-panel *,
+  .call-booking-panel *::before,
+  .call-booking-panel *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .call-booking-fab-copy strong {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}

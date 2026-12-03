@@ -30,3 +30,15 @@ export const formatDate = (inputDate) => {
 
   return format(parsedDate, "dd/MM/yyyy");
 };
+
+// Shared display formatters for API timestamps. Appointment times are kept in
+// IST so every CoverKraft customer sees the same scheduled time.
+export const formatAppointmentDate = (value) => new Intl.DateTimeFormat("en-IN", {
+  weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata",
+}).format(new Date(value));
+
+export const formatAppointmentTime = (value) => new Intl.DateTimeFormat("en-IN", {
+  hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata",
+}).format(new Date(value));
+
+export const isFutureAppointment = (value) => new Date(value).getTime() > Date.now();
