@@ -91,6 +91,7 @@ const MEGA_MENU_DATA = [
 
 const NAV_ITEMS = [
   { key: "home", label: "Home", path: "/" },
+  { key: "book-call", label: "Book a Call", path: "/book-a-call" },
 ];
 
 const MORE_MENU_ITEMS = [

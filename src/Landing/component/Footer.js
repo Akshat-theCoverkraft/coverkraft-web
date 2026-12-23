@@ -49,6 +49,7 @@ const Footer = () => {
 
   const servicesLinks = [
     { to: "/vault", label: "Policy Vault" },
+    { to: "/book-a-call", label: "Book a Quick Call" },
     { to: "/contactus", label: "Contact Us" },
     { label: "Grievance Redress Policy", to: "/legal#GrievanceRedressPolicy" },
   ];

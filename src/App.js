@@ -50,6 +50,7 @@ import ProductDetail from "./component/ProductDetail.jsx";
 import InsuranceCategoryPage from "./component/InsuranceCategoryPage.jsx";
 import Claim from "./pages/Claim/Claim.jsx";
 import NotFound from "./component/NotFound";
+import BookACall from "./pages/BookACall";
 
 
 function App() {
@@ -171,6 +172,7 @@ function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/legal" element={<LegalPoliciesPage />} />
           <Route path="/contactus" element={<ContactUs />} />
+          <Route path="/book-a-call" element={<BookACall />} />
           <Route path="/policy-type" element={<PolicyType />} />
           <Route path="/policy-details/:id" element={<PolicyDetails />} />
           <Route path="/gmail-sync" element={<GmailSyncPage />} />

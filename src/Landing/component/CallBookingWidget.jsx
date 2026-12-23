@@ -8,9 +8,9 @@ import { formatAppointmentDate, formatAppointmentTime, isFutureAppointment } fro
 import "./CSS/callBookingWidget.css";
 import "./CSS/callBookingPosition.css";
 
-export default function CallBookingWidget() {
+export default function CallBookingWidget({ showFloatingButton = true, embedded = false }) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(embedded);
   const [products, setProducts] = useState([]);
   const [languages, setLanguages] = useState([]);
   const [experts, setExperts] = useState([]);
@@ -26,9 +26,18 @@ export default function CallBookingWidget() {
 
   const isLoggedIn = () => sessionStorage.getItem("isLoggedIn") === "true";
   const openBooking = () => {
+    if (embedded) {
+      setDetails((current) => ({
+        ...current,
+        customerName: current.customerName || sessionStorage.getItem("userName") || "",
+        customerEmail: current.customerEmail || sessionStorage.getItem("userEmail") || "",
+      }));
+      setOpen(true);
+      return;
+    }
     if (!isLoggedIn()) {
       sessionStorage.setItem("openCallBookingAfterLogin", "true");
-      navigate("/login", { state: { from: "/" } });
+      navigate("/login", { state: { from: window.location.pathname } });
       return;
     }
     setDetails((current) => ({
@@ -48,11 +57,19 @@ export default function CallBookingWidget() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const handleOpen = () => openBooking();
+    window.addEventListener("coverkraft:open-call-booking", handleOpen);
+    return () => window.removeEventListener("coverkraft:open-call-booking", handleOpen);
+  // `openBooking` intentionally reads the current session state when requested.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Keep the document in place while the drawer scrolls. `overflow: hidden`
   // alone is not reliable on mobile Safari and can also let scroll gestures
   // escape from the panel to the page underneath.
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || embedded) return undefined;
 
     const { body, documentElement } = document;
     const scrollX = window.scrollX;
@@ -76,7 +93,7 @@ export default function CallBookingWidget() {
       documentElement.style.overflow = previousHtmlOverflow;
       window.scrollTo(scrollX, scrollY);
     };
-  }, [open]);
+  }, [open, embedded]);
 
   useEffect(() => {
     if (!open || products.length) return;
@@ -116,7 +133,7 @@ export default function CallBookingWidget() {
     event.preventDefault();
     if (!isLoggedIn()) {
       sessionStorage.setItem("openCallBookingAfterLogin", "true");
-      navigate("/login", { state: { from: "/" } });
+      navigate("/login", { state: { from: window.location.pathname } });
       return;
     }
     if (!slot) return setError("Please choose a time that works for you.");
@@ -130,10 +147,10 @@ export default function CallBookingWidget() {
   };
 
   return <>
-    <button className="call-booking-fab" onClick={openBooking} aria-label="Book a free consultation"><span className="call-booking-fab-icon"><Headphones size={23} /></span><span className="call-booking-fab-copy"><small><Sparkles size={12} /> Free consultation</small><strong>Talk to an expert</strong></span><MessageCircle className="call-booking-fab-arrow" size={18} /></button>
-    <AnimatePresence>{open && <motion.div className="call-booking-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={close}>
-      <motion.aside className="call-booking-panel" initial={{ x: 520 }} animate={{ x: 0 }} exit={{ x: 520 }} transition={{ type: "spring", damping: 28, stiffness: 260 }} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Book a consultation">
-        <header className="call-booking-header"><div><img className="call-booking-logo" src={CoverKraftLogo} alt="CoverKraft" /><span className="call-booking-eyebrow">EXPERT CONSULTATION</span><h2>Book a quick call</h2><p>Get clear insurance guidance from our specialists.</p></div><button onClick={close} aria-label="Close booking form"><X size={22} /></button></header>
+    {showFloatingButton && <button className="call-booking-fab" onClick={openBooking} aria-label="Book a free consultation"><span className="call-booking-fab-icon"><Headphones size={23} /></span><span className="call-booking-fab-copy"><small><Sparkles size={12} /> Free consultation</small><strong>Talk to an expert</strong></span><MessageCircle className="call-booking-fab-arrow" size={18} /></button>}
+    <AnimatePresence>{open && <motion.div className={embedded ? "call-booking-embedded" : "call-booking-overlay"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={embedded ? undefined : close}>
+      <motion.aside className={embedded ? "call-booking-panel call-booking-panel-embedded" : "call-booking-panel"} initial={embedded ? { opacity: 0, y: 12 } : { x: 520 }} animate={embedded ? { opacity: 1, y: 0 } : { x: 0 }} exit={embedded ? { opacity: 0, y: 12 } : { x: 520 }} transition={{ type: "spring", damping: 28, stiffness: 260 }} onMouseDown={(e) => e.stopPropagation()} role={embedded ? undefined : "dialog"} aria-modal={embedded ? undefined : "true"} aria-label="Book a consultation">
+        <header className="call-booking-header"><div>{!embedded && <img className="call-booking-logo" src={CoverKraftLogo} alt="CoverKraft" />}<span className="call-booking-eyebrow">{embedded ? "SCHEDULE A CALL" : "EXPERT CONSULTATION"}</span><h2>Book a quick call</h2><p>Get clear insurance guidance from our specialists.</p></div>{!embedded && <button onClick={close} aria-label="Close booking form"><X size={22} /></button>}</header>
         {success ? <div className="call-booking-success"><CheckCircle2 size={54} /><h3>Your call is confirmed</h3><p>{success.message || "Your meeting details are on their way to your inbox."}</p>{success.meetingUrl && <a href={success.meetingUrl} target="_blank" rel="noreferrer">Open Google Meet</a>}<button onClick={close}>Done</button></div> : <form className="call-booking-form" onSubmit={book}>
           <div className="call-booking-steps"><span className={productId ? "done" : "active"}>1</span><i /><span className={languageId ? "done" : ""}>2</span><i /><span className={slot ? "done" : ""}>3</span></div>
           <label>What would you like help with?<select value={productId} onChange={(e) => setProductId(e.target.value)} required disabled={loading === "products"}><option value="">Select an insurance type</option>{products.map((item) => <option key={item.id} value={item.id}>{item.name} insurance</option>)}</select></label>
