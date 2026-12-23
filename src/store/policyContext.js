@@ -80,8 +80,9 @@ const fetchData = useCallback(
       const data = await fetchPolicyData(endpoint, cleanParams);
 
       if (isArchive) {
-        setArchieveList(data);
-        setAllPolicyIds(data.map((policy) => policy._id));
+        const archivedPolicies = data.filter((policy) => policy.status === "archive");
+        setArchieveList(archivedPolicies);
+        setAllPolicyIds(archivedPolicies.map((policy) => policy._id));
       } else {
         setPolicyList(data);
         setPolicyListLength(data.length);

@@ -563,11 +563,13 @@ const PolicyCard = ({
       : null;
 
   const isPendingPolicy =
-    value === 3 || !policy.policyEndDate || policy.policyEndDate === "";
+    value === 3 || (value !== 2 && !policy.policyEndDate);
 
   const progress = showProgress ? calculateProgress(policy) : 0;
 
   const [openConfirm, setOpenConfirm] = useState(false);
+  const [failedLogoUrl, setFailedLogoUrl] = useState(null);
+  const companyName = policy.companyDetails?.label || policy.insuredCompany;
 
   const handleOpenConfirm = (e) => {
     e.stopPropagation();
@@ -605,7 +607,7 @@ const PolicyCard = ({
           fetchTabCount("expired"); // ✅ Update expired count
         }
         else if (value === 2) {
-          await fetchData("policy/archiveData", { status: "archive" }, true);
+          await fetchData("policy/getById", { policyType: "archive", search: "", policyTypeFilter: "" }, true);
           fetchTabCount("archive"); // ✅ Update archive count
         }  else if (value === 3) {
           await fetchData(
@@ -941,10 +943,11 @@ const PolicyCard = ({
     }}
   >
     {/* Company Logo or Initials */}
-    {policy.companyDetails?.icon ? (
+    {policy.companyDetails?.icon && failedLogoUrl !== policy.companyDetails.icon ? (
       <img
         src={policy.companyDetails.icon}
-        alt={policy.companyDetails?.label || "Company Logo"}
+        alt={companyName || "Company Logo"}
+        onError={() => setFailedLogoUrl(policy.companyDetails.icon)}
         style={{
           width: "80px",
           height: "60px",
@@ -958,7 +961,7 @@ const PolicyCard = ({
         sx={{
           width: "80px",
           height: "60px",
-          backgroundColor: policy.companyDetails?.label ? "#00bcd4" : "#555",
+          backgroundColor: companyName ? "#00bcd4" : "#555",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -972,7 +975,7 @@ const PolicyCard = ({
             fontWeight: 700 
           }}
         >
-          {getCompanyInitials(policy.companyDetails?.label)}
+          {getCompanyInitials(companyName)}
         </Typography>
       </Box>
     )}
@@ -994,7 +997,7 @@ const PolicyCard = ({
         lineHeight: 1.3,
       }}
     >
-      {policy.companyDetails?.label || "No Company Found"}
+      {companyName || "No Company Found"}
     </Typography>
   </Box>
 </Grid>
@@ -1271,8 +1274,8 @@ export default function PolicyTabs({
       let params = {};
 
       if (tabKey === "archive") {
-        endpoint = `${API_URL}policy/archiveData`;
-        params = { status: "archive" };
+        endpoint = `${API_URL}policy/getById`;
+        params = { policyType: "archive", search: "", policyTypeFilter: "" };
       } else if (tabKey === "pending") {
         endpoint = `${API_URL}policy/getById`;
         params = { policyType: "uncompleted" };
@@ -1299,7 +1302,12 @@ export default function PolicyTabs({
         const data = await response.json();
               console.log(`✅ Response for ${tabKey}:`, data); // ✅ Debug log
 
-        if (data.totalCount !== undefined) {
+        if (tabKey === "archive" && Array.isArray(data.data)) {
+          setTabCounts((prev) => ({
+            ...prev,
+            archive: data.data.filter((policy) => policy.status === "archive").length,
+          }));
+        } else if (data.totalCount !== undefined) {
                   console.log(`📊 Setting count for ${tabKey}:`, data.totalCount); // ✅ Debug log
 
           setTabCounts((prev) => ({
@@ -1384,7 +1392,7 @@ export default function PolicyTabs({
   // Fetch data based on tab
   useEffect(() => {
     if (value === 2) {
-      fetchData("policy/archiveData", { status: "archive" }, true);
+      fetchData("policy/getById", { policyType: "archive", search: "", policyTypeFilter: "" }, true);
     } else if (value === 3) {
       fetchData("policy/getById", { policyType: "uncompleted" }, false, true);
     } else {
