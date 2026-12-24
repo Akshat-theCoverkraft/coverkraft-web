@@ -20,7 +20,7 @@ import { useEffect } from "react";
 import BrandCarousel from "./component/insurancePartners/InsurancePartners";
 import LogoCarousel from "./component/insurancePartners/InsurancePartners";
 import CaseStudiesCarousel from "./component/FeatureVideo";
-import CallBookingWidget from "./component/CallBookingWidget";
+// import CallBookingWidget from "./component/CallBookingWidget";
 const Landing = () => {
   useEffect(() => {
     const scrollY = sessionStorage.getItem("scroll-position");
@@ -39,7 +39,7 @@ const Landing = () => {
     <div className="overflow-hidden">
       <ToastContainer />
       <Navbar />
-      <CallBookingWidget />
+      {/* <CallBookingWidget /> */}
       <HeroSection />
       <PolicyType />
       {/* <Afterglow /> */}
